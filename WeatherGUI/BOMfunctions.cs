@@ -71,16 +71,79 @@ namespace WeatherGUI
             };
         }
 
+        //public async Task DisplayBomRegionsAsync(Panel hostPanel, string svgPath, string? mapPath = null)
+        //{
+        //    try
+        //    {
+        //        // Ensure BOM locations are loaded
+        //        if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
+        //        {
+        //            await LoadBomLocations();
+
+        //            // Save BOM region names to file
+        //            if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
+        //            {
+        //                string path = Path.Combine(
+        //                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+        //                    "BOM_Regions.txt");
+
+        //                var lines = bomLocationForecasts.Keys.OrderBy(k => k);
+        //                File.WriteAllLines(path, lines);
+        //            }
+        //        }
+
+        //        // (Re)attach SVG
+        //        _svgRenderer?.Dispose();
+
+        //        var svgToBom =
+        //            (mapPath != null && File.Exists(mapPath))
+        //                ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
+        //                      File.ReadAllText(mapPath),
+        //                      new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+        //                  ) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        //                : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        //        _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
+
+        //        // Region click -> details
+        //        _svgRenderer.RegionClicked += (bomName, region) =>
+        //        {
+        //            ShowRegionDetails(bomName);
+        //        };
+
+        //        // Dump SVG regions to Desktop (optional)
+        //        if (_svgRenderer.Regions?.Count > 0)
+        //        {
+        //            string path = Path.Combine(
+        //                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+        //                "SVG_Regions.txt");
+
+        //            var lines = _svgRenderer.Regions
+        //                .Select(r => $"ID: {r.Id} | Name: {r.Name}")
+        //                .OrderBy(s => s);
+
+        //            File.WriteAllLines(path, lines);
+        //        }
+
+        //        hostPanel.Invalidate();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        MessageBox.Show("Failed to display SVG:\n" + ex, "SVG Error",
+        //            MessageBoxButtons.OK, MessageBoxIcon.Error);
+        //    }
+        //}
+
         public async Task DisplayBomRegionsAsync(Panel hostPanel, string svgPath, string? mapPath = null)
         {
             try
             {
-                // Ensure BOM locations are loaded
+                // 1) Ensure BOM locations are loaded
                 if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
                 {
                     await LoadBomLocations();
 
-                    // Save BOM region names to file
+                    // Optional: dump region names to Desktop
                     if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
                     {
                         string path = Path.Combine(
@@ -92,26 +155,68 @@ namespace WeatherGUI
                     }
                 }
 
-                // (Re)attach SVG
+                // 2) Validate file paths BEFORE attaching
+                if (!File.Exists(svgPath))
+                {
+                    MessageBox.Show($"SVG file not found:\n{svgPath}",
+                        "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                if (mapPath != null && !File.Exists(mapPath))
+                {
+                    // Non-fatal: we can still show the SVG without a region map
+                    MessageBox.Show(
+                        $"Region map JSON not found:\n{mapPath}\n\nContinuing with an empty mapping.",
+                        "Region Map Warning",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+
+                // 3) (Re)attach SVG
                 _svgRenderer?.Dispose();
 
-                var svgToBom =
-                    (mapPath != null && File.Exists(mapPath))
-                        ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
-                              File.ReadAllText(mapPath),
-                              new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                          ) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                        : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, string> svgToBom;
+                try
+                {
+                    if (mapPath != null && File.Exists(mapPath))
+                    {
+                        var json = File.ReadAllText(mapPath);
+                        svgToBom = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
+                                       json,
+                                       new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                                   ) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    }
+                    else
+                    {
+                        svgToBom = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    }
+                }
+                catch (Exception jsonEx)
+                {
+                    MessageBox.Show("Error reading RegionMap.json:\n" + jsonEx.Message,
+                        "JSON Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-                _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
+                try
+                {
+                    _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
+                }
+                catch (Exception attachEx)
+                {
+                    MessageBox.Show("Error attaching SVG renderer:\n" + attachEx,
+                        "SVG Attach Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
 
-                // Region click -> details
+                // 4) Region click -> details
                 _svgRenderer.RegionClicked += (bomName, region) =>
                 {
                     ShowRegionDetails(bomName);
                 };
 
-                // Dump SVG regions to Desktop (optional)
+                // 5) Optional: dump SVG regions to Desktop
                 if (_svgRenderer.Regions?.Count > 0)
                 {
                     string path = Path.Combine(
@@ -129,26 +234,44 @@ namespace WeatherGUI
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Failed to display SVG:\n" + ex, "SVG Error",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Failed to display SVG:\n" + ex,
+                    "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
         public async Task LoadBomLocations()
         {
-            var fetcher = new WeatherDataFetcher();
-            string xmlData = await fetcher.FetchXMLData();
-
-            if (string.IsNullOrEmpty(xmlData))
+            try
             {
-                MessageBox.Show("Failed to fetch BOM data.");
-                return;
+                var fetcher = new WeatherDataFetcher();
+                string xmlData = await fetcher.FetchXMLData();
+
+                if (string.IsNullOrEmpty(xmlData))
+                {
+                    MessageBox.Show("Failed to fetch BOM data.",
+                        "BOM Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                var extractor = new DataExtraction();
+                bomLocationForecasts = extractor.XMLExtractionAllAreas(xmlData);
+
+                if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
+                {
+                    MessageBox.Show("No BOM locations were parsed from the data.",
+                        "BOM Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                PrecomputeFishingConditions();
             }
-
-            var extractor = new DataExtraction();
-            bomLocationForecasts = extractor.XMLExtractionAllAreas(xmlData);
-
-            PrecomputeFishingConditions();
+            catch (Exception ex)
+            {
+                // Let the caller know something went wrong
+                MessageBox.Show("Error loading BOM locations:\n" + ex,
+                    "BOM Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                throw; // optional: rethrow if you want DisplayBomRegionsAsync to also handle it
+            }
         }
 
         //Reads the Text and extracts the maximum values for Wind, Seas and Swell
