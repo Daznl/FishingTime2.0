@@ -1,0 +1,5 @@
+bin/
+obj/
+WeatherGUI/Assets/WillyWeatherKey.txt
+# Visual Studio cache folder
+.vs/

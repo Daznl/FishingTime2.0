@@ -1,0 +1,336 @@
+[Albany Coast: Walpole to Bremer Bay]
+Date: Saturday, 21/06/2025
+Winds: Northwest to southwesterly 20 to 30 knots becoming southwesterly 25 to 40 knots in the middle of the day.
+Seas: 1 to 1.5 metres, increasing to 2 to 2.5 metres around midday, then increasing to 2.5 to 4 metres during the afternoon.
+Swell: Southwesterly 3 to 5 metres, increasing to 4 to 7 metres around midday.
+Weather: Cloudy. Near 100% chance of showers. The chance of a thunderstorm, possibly severe. Possible small hail in the afternoon and evening.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southwesterly 25 to 30 knots, reaching up to 40 knots during the morning.
+Seas: 3 to 4 metres, decreasing to 2.5 to 3 metres during the morning.
+Swell: Southwesterly 5 to 7 metres, decreasing to 4 to 5 metres during the morning.
+Weather: Cloudy. 95% chance of showers. The chance of a thunderstorm. Possible small hail offshore.
+
+
+Date: Monday, 23/06/2025
+Winds: Southwesterly 20 to 30 knots.
+Seas: 2 to 3 metres.
+Swell: Southwesterly 4 to 5 metres, increasing to 5 to 7 metres during the morning.
+Weather: Cloudy. 80% chance of showers, with possible small hail in the morning.
+
+
+====================================
+
+[Bunbury Geographe Coast: Dawesville to Cape Naturaliste]
+Date: Saturday, 21/06/2025
+Winds: Southwesterly 25 to 30 knots, reaching up to 35 knots in the late morning and early afternoon.
+Seas: 2 to 3 metres, increasing to 2.5 to 4 metres offshore.
+Swell: Southwesterly 2 to 4 metres inshore, increasing to 4 to 6 metres offshore.
+Weather: Cloudy. 90% chance of showers. The chance of a thunderstorm. Possible small hail in the morning and early afternoon.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southwesterly 25 to 30 knots decreasing to 20 to 25 knots in the early morning then tending south to southwesterly 20 to 30 knots in the late afternoon.
+Seas: 1.5 to 2.5 metres.
+Swell: Southwesterly 2 to 3 metres inshore, increasing to 3 to 5 metres offshore.
+Weather: Cloudy. 90% chance of showers.
+
+
+Date: Monday, 23/06/2025
+Winds: Southerly 15 to 25 knots decreasing to 10 to 15 knots during the afternoon.
+Seas: 1.5 to 2.5 metres, decreasing to 1 to 1.5 metres during the afternoon.
+Swell: Southwesterly 2 to 3 metres inshore, increasing to 2.5 to 4 metres offshore.
+Weather: Cloudy. 50% chance of showers.
+
+
+====================================
+
+[Esperance Coast: Bremer Bay to Israelite Bay]
+Date: Saturday, 21/06/2025
+Winds: Northwesterly 20 to 30 knots, reaching up to 40 knots in the evening. Winds tending northwest to southwesterly 25 to 30 knots in the late evening.
+Seas: 1.5 to 2.5 metres.
+Swell: Southwesterly 2 to 3 metres, increasing to 3 to 5 metres west of Esperance by early evening.
+Weather: Cloudy. 95% chance of showers. The chance of a thunderstorm.
+
+
+Date: Sunday, 22/06/2025
+Winds: West to southwesterly 30 to 45 knots. Winds east of Esperance reaching to 50 knots in the late morning and early afternoon.
+Seas: 3 to 5 metres.
+Swell: Southwesterly 4 to 7 metres, decreasing to 4 to 5 metres by early evening.
+Weather: Cloudy. Near 100% chance of showers. The chance of a thunderstorm. Possible small hail west of Hopetoun in the evening.
+
+
+Date: Monday, 23/06/2025
+Winds: Southwesterly 25 to 35 knots.
+Seas: 2.5 to 3 metres, increasing to 3 to 4 metres east of Esperance.
+Swell: Southwesterly 4 to 5 metres, increasing to 4 to 7 metres during the afternoon.
+Weather: Cloudy. 90% chance of showers. The chance of a thunderstorm. Possible small hail in the morning.
+
+
+====================================
+
+[Eucla Coast: Israelite Bay to WA-SA Border]
+Date: Saturday, 21/06/2025
+Winds: Northerly 15 to 20 knots tending northwesterly 15 to 25 knots in the middle of the day. Winds reaching up to 30 knots in the late evening.
+Seas: 1 to 1.5 metres, increasing to 1 to 2 metres east of Eyre.
+Swell: Southwesterly 1.5 to 2 metres.
+Weather: Becoming cloudy. 90% chance of rain. The chance of a thunderstorm west of Eyre.
+
+
+Date: Sunday, 22/06/2025
+Winds: Northwesterly 20 to 30 knots tending west to northwesterly 25 to 40 knots in the early morning then becoming westerly 25 to 30 knots in the evening.
+Seas: 2 to 3 metres, increasing to 2.5 to 4 metres during the morning.
+Swell: Southwesterly 1.5 to 2 metres, increasing to 3 to 5 metres during the morning.
+Weather: Partly cloudy. 70% chance of showers.
+
+
+Date: Monday, 23/06/2025
+Winds: West to southwesterly 25 to 35 knots.
+Seas: 2.5 to 3 metres.
+Swell: Southwesterly 2.5 to 4 metres.
+Weather: Cloudy. 95% chance of showers. The chance of a thunderstorm.
+
+
+====================================
+
+[Gascoyne Coast: Cape Cuvier to Kalbarri]
+Date: Saturday, 21/06/2025
+Winds: Southwesterly 20 to 25 knots, reaching up to 30 knots offshore south of Denham during the morning and early afternoon. Winds turning southerly 15 to 25 knots in the late morning.
+Seas: 1.5 to 2.5 metres.
+Swell: Southwesterly 3 to 5 metres.
+Weather: Cloudy.
+
+
+Date: Sunday, 22/06/2025
+Winds: South to southeasterly 15 to 20 knots.
+Seas: 1 to 1.5 metres, decreasing to 1 metre during the morning, then increasing to 1 to 1.5 metres during the afternoon.
+Swell: Southwesterly 3 to 5 metres.
+Weather: Partly cloudy. 50% chance of showers.
+
+
+Date: Monday, 23/06/2025
+Winds: Southeasterly 15 to 25 knots.
+Seas: 1 to 1.5 metres, increasing to 1 to 2 metres offshore south of Denham.
+Swell: Southerly 2 to 3 metres.
+Weather: Mostly sunny.
+
+
+====================================
+
+[Geraldton Coast: Kalbarri to Jurien Bay]
+Date: Saturday, 21/06/2025
+Winds: Southwesterly 20 to 30 knots.
+Seas: 2 to 2.5 metres.
+Swell: Southwesterly 4 to 5 metres.
+Weather: Cloudy. 80% chance of showers. The chance of a thunderstorm south of Geraldton this morning.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southerly 15 to 20 knots, reaching up to 25 knots offshore south of Geraldton early in the morning.
+Seas: 1.5 to 2 metres, decreasing below 1.5 metres during the morning.
+Swell: Southwesterly 3 to 5 metres, decreasing to 2.5 to 3 metres by early evening.
+Weather: Cloudy. 80% chance of showers.
+
+
+Date: Monday, 23/06/2025
+Winds: Southerly 15 to 20 knots turning southeasterly during the morning.
+Seas: 1 to 1.5 metres.
+Swell: Southwesterly 2 to 3 metres inshore, increasing to 2.5 to 4 metres offshore south of Geraldton.
+Weather: Partly cloudy. 60% chance of showers.
+
+
+====================================
+
+[Lancelin Coast: Jurien Bay to Two Rocks]
+Date: Saturday, 21/06/2025
+Winds: Southwesterly 25 to 30 knots.
+Seas: 2 to 3 metres.
+Swell: Southwesterly 5 metres.
+Weather: Cloudy. 90% chance of showers. The chance of a thunderstorm in the morning and afternoon. Possible small hail in the morning.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southwesterly 15 to 25 knots turning southerly 20 to 25 knots in the late evening. Winds reaching up to 30 knots early in the morning and again in the late evening.
+Seas: 1.5 to 2.5 metres, decreasing to 1.5 metres during the morning.
+Swell: Southwesterly 3 to 5 metres, decreasing to 3 metres during the afternoon.
+Weather: Cloudy. 80% chance of showers.
+
+
+Date: Monday, 23/06/2025
+Winds: Southerly 15 to 25 knots turning southeasterly 10 to 15 knots during the day.
+Seas: 1.5 to 2 metres, decreasing to 1 metre during the morning.
+Swell: Southwesterly 2 to 3 metres inshore, increasing to 3 to 4 metres offshore during the morning.
+Weather: Cloudy. 60% chance of showers.
+
+
+====================================
+
+[Leeuwin Coast: Cape Naturaliste to Walpole]
+Date: Saturday, 21/06/2025
+Winds: Southerly 30 to 40 knots turning southwesterly 25 to 35 knots in the early afternoon.
+Seas: 2.5 to 4 metres.
+Swell: Southwesterly 5 to 7 metres.
+Weather: Cloudy. 95% chance of showers. The chance of a thunderstorm. Possible small hail in the morning and afternoon.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southwesterly 25 to 30 knots.
+Seas: 2 to 3 metres.
+Swell: Southwesterly 4 to 5 metres.
+Weather: Cloudy. 90% chance of showers. The chance of a thunderstorm east of Cape Leeuwin.
+
+
+Date: Monday, 23/06/2025
+Winds: Southwesterly 20 to 30 knots decreasing to 15 to 20 knots during the evening.
+Seas: 2 to 3 metres, decreasing to 1.5 to 2 metres during the afternoon.
+Swell: Southwesterly 3 to 4 metres, increasing to 4 to 6 metres during the morning.
+Weather: Cloudy. 70% chance of showers, with possible small hail in the morning.
+
+
+====================================
+
+[Ningaloo Coast: North West Cape to Cape Cuvier]
+Date: Saturday, 21/06/2025
+Winds: Southerly 20 to 25 knots turning southeasterly in the late evening.
+Seas: 1 to 2 metres.
+Swell: Southwesterly 2 to 3 metres inshore, increasing to 2.5 to 4 metres offshore.
+Weather: Partly cloudy.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southeasterly 15 to 25 knots.
+Seas: 1 to 2 metres.
+Swell: Southwesterly 3 to 4 metres, decreasing to 2 to 3 metres during the morning.
+Weather: Partly cloudy.
+
+
+Date: Monday, 23/06/2025
+Winds: Southeasterly 15 to 25 knots.
+Seas: 1 to 1.5 metres, increasing to 1 to 2 metres offshore.
+Swell: Southwesterly 1.5 to 2.5 metres.
+Weather: Sunny.
+
+
+====================================
+
+[North Kimberley Coast: WA-NT Border to Kuri Bay]
+Date: Saturday, 21/06/2025
+Winds: Southeasterly 15 to 20 knots tending northeast to southeasterly 10 to 15 knots in the late afternoon then becoming variable about 10 knots in the evening.
+Seas: 1 to 1.5 metres, decreasing below 1 metre by early evening.
+Swell: Westerly below 1 metre.
+Weather: Sunny.
+
+
+Date: Sunday, 22/06/2025
+Winds: South to southeasterly 10 to 15 knots tending northeast to southeasterly in the early afternoon then becoming variable about 10 knots in the evening.
+Seas: Around 1 metre.
+Swell: Westerly below 1 metre.
+Weather: Sunny.
+
+
+Date: Monday, 23/06/2025
+Winds: Variable below 10 knots becoming east to southeasterly 10 to 15 knots during the morning then becoming variable about 10 knots during the evening.
+Seas: Around 1 metre.
+Swell: Westerly below 1 metre.
+Weather: Mostly sunny.
+
+
+====================================
+
+[Perth Coast: Two Rocks to Dawesville]
+Date: Saturday, 21/06/2025
+Winds: Southwesterly 30 to 35 knots decreasing to 25 to 30 knots in the middle of the day.
+Seas: 2.5 to 3 metres.
+Swell: Southwesterly 5 to 6 metres.
+Weather: Cloudy. 95% chance of showers. The chance of a thunderstorm in the morning and afternoon. Possible small hail in the morning and early afternoon.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southwesterly 25 to 30 knots decreasing to 20 to 25 knots in the early morning then tending south to southwesterly 25 to 30 knots in the evening.
+Seas: 1.5 to 2.5 metres.
+Swell: Southwesterly 3 to 5 metres, decreasing to 3 metres by early evening.
+Weather: Cloudy. 90% chance of showers.
+
+
+Date: Monday, 23/06/2025
+Winds: Southerly 15 to 25 knots decreasing to 10 to 15 knots during the day.
+Seas: 1.5 to 2.5 metres, decreasing to 1 to 1.5 metres during the morning.
+Swell: Southwesterly 3 metres, increasing to 3 to 4 metres during the morning.
+Weather: Cloudy. 60% chance of showers.
+
+
+====================================
+
+[Pilbara Coast East: Wallal to Cape Preston]
+Date: Saturday, 21/06/2025
+Winds: South to southwesterly 10 to 15 knots tending west to southwesterly in the late afternoon then tending south to southwesterly in the late evening. Winds reaching up to 20 knots offshore west of Port Hedland in the evening.
+Seas: Below 1 metre, increasing to 1 to 1.5 metres west of Port Hedland during the morning.
+Swell: Westerly below 1 metre.
+Weather: Mostly sunny.
+
+
+Date: Sunday, 22/06/2025
+Winds: Southerly 15 to 20 knots turning southeasterly in the early morning.
+Seas: 1 to 1.5 metres, decreasing below 1 metre during the afternoon.
+Swell: Westerly around 1 metre.
+Weather: Sunny.
+
+
+Date: Monday, 23/06/2025
+Winds: Southeasterly 15 to 25 knots.
+Seas: Around 1 metre, increasing to 1 to 2 metres during the morning.
+Swell: Westerly below 1 metre.
+Weather: Sunny.
+
+
+====================================
+
+[Pilbara Coast West: Cape Preston to North West Cape]
+Date: Saturday, 21/06/2025
+Winds: Southerly 15 to 25 knots.
+Seas: 1 to 1.5 metres, increasing to 1 to 2 metres during the morning.
+Swell: West to southwesterly below 1 metre inshore, increasing to 1 to 2 metres offshore.
+Weather: Partly cloudy.
+
+
+Date: Sunday, 22/06/2025
+Winds: South to southeasterly 15 to 25 knots.
+Seas: 1 to 2 metres, decreasing below 1.5 metres during the afternoon.
+Swell: West to southwesterly below 1 metre inshore, increasing to 1 to 2 metres offshore.
+Weather: Sunny.
+
+
+Date: Monday, 23/06/2025
+Winds: Southeasterly 15 to 25 knots.
+Seas: 1 to 1.5 metres, decreasing to 1 metre during the afternoon or evening.
+Swell: West to southwesterly around 1 metre inshore, increasing to 1 to 2 metres offshore west of Barrow Island.
+Weather: Sunny.
+
+
+====================================
+
+[West Kimberley Coast: Kuri Bay to Wallal]
+Date: Saturday, 21/06/2025
+Winds: Variable below 10 knots.
+Seas: Below 1 metre.
+Swell: Westerly around 1 metre.
+Weather: Sunny.
+
+
+Date: Sunday, 22/06/2025
+Winds: South to southwesterly below 10 knots increasing to 10 to 15 knots before dawn then tending south to southeasterly 15 to 20 knots in the early morning.
+Seas: Below 1 metre, increasing to 1 to 1.5 metres during the morning, then decreasing below 1 metre during the afternoon.
+Swell: Westerly below 1 metre.
+Weather: Sunny.
+
+
+Date: Monday, 23/06/2025
+Winds: Southeasterly 15 to 20 knots.
+Seas: Around 1 metre, increasing to 1 to 1.5 metres offshore during the morning.
+Swell: Westerly below 1 metre.
+Weather: Sunny.
+
+
+====================================
+
