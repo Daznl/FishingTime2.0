@@ -1,5 +1,6 @@
 Instructuions
 
 Step 1. Retrieve an API key from WillyWeather 
-Step 2. Insert the key into the WeatherDataFetcher script: public string APIKey = "";
+Step 2. In the WeatherGUI\Assets folder create a new WillyWeatherKey.txt file with the just the key inside of it
 Step 3. Run the application
+
