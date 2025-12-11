@@ -65,11 +65,6 @@ namespace WeatherGUI
             }
         }
 
-
-
-        //Finds Min and Max values from a specific section in the text
-        //Tested with bulk logs from BOM forecasts (Works very well)
-
         public (double? maxWind, double? maxSeas, double? maxSwell) ExtractExtrema(string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return (null, null, null);
@@ -99,8 +94,6 @@ namespace WeatherGUI
 
             string content = m.Groups[1].Value;
 
-            // IMPORTANT: do NOT rewrite "up to X" to "0 to X" (no artificial zeros)
-            // Keep a light normalization for "about/around ~1.2" → "1.2"
             content = Regex.Replace(content, @"\b(around|about|approx(?:\.|imately)?)\s+(\d+(?:\.\d+)?)",
                                     "$2", RegexOptions.IgnoreCase);
 
@@ -121,6 +114,83 @@ namespace WeatherGUI
             double min = nums.Min();
             double max = nums.Max();
             return (min, max);
+        }
+
+        // Reuse your existing ExtractSection helper
+        public string ExtractSection(string headerRegex, string? source)
+        {
+            if (string.IsNullOrWhiteSpace(source)) return "";
+
+            var re = new Regex(
+                $@"(?is)\b{headerRegex}\s*:\s*(.*?)(?=\b(?:winds?|seas?|swell|weather)\s*:|\Z)",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+
+            var m = re.Match(source);
+            return m.Success ? m.Groups[1].Value.Trim() : "";
+        }
+
+        /// <summary>
+        /// Given a DayInfo, extract Winds / Seas / Swell / Weather text
+        /// using explicit fields where possible, falling back to the blob.
+        /// </summary>
+        public (string winds, string seas, string swell, string weatherTextOnly)
+            ExtractMarineSections(DayInfo day)
+        {
+            string winds = !string.IsNullOrWhiteSpace(day.Wind)
+                ? day.Wind
+                : ExtractSection("winds?", day.Weather);
+
+            string seas = !string.IsNullOrWhiteSpace(day.Tides)
+                ? day.Tides
+                : ExtractSection("seas?", day.Weather);
+
+            string swell = !string.IsNullOrWhiteSpace(day.Swell)
+                ? day.Swell
+                : ExtractSection("swell", day.Weather);
+
+            string weatherTextOnly = ExtractSection("weather", day.Weather);
+            if (string.IsNullOrWhiteSpace(weatherTextOnly))
+                weatherTextOnly = day.Weather?.Trim() ?? "";
+
+            return (winds, seas, swell, weatherTextOnly);
+        }
+
+        /// <summary>
+        /// Build the final multi-line string shown in the textbox.
+        /// </summary>
+        public string BuildRegionForecastText(
+            DateTime date,
+            string winds,
+            string seas,
+            string swell,
+            string weatherTextOnly)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"Date: {date:dddd, dd/MM/yyyy}");
+            if (!string.IsNullOrWhiteSpace(winds)) sb.AppendLine($"Winds: {winds}");
+            if (!string.IsNullOrWhiteSpace(seas)) sb.AppendLine($"Seas: {seas}");
+            if (!string.IsNullOrWhiteSpace(swell)) sb.AppendLine($"Swell: {swell}");
+            if (!string.IsNullOrWhiteSpace(weatherTextOnly)) sb.AppendLine($"Weather: {weatherTextOnly}");
+            return sb.ToString();
+        }
+
+        public string NormalizeString(string s)
+        {
+            if (s == null) return "";
+
+            // normalize unicode → ASCII-ish
+            s = s.Trim();
+            s = s.Replace('\u2013', '-')  // en dash
+                 .Replace('\u2014', '-')  // em dash
+                 .Replace('\u00A0', ' '); // non-breaking space
+
+            // collapse whitespace
+            s = Regex.Replace(s, @"\s+", " ");
+
+            // normalize " : " spacing
+            s = Regex.Replace(s, @"\s*:\s*", ": ");
+
+            return s;
         }
 
 

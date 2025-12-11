@@ -14,6 +14,9 @@ namespace WeatherGUI
     public class BOMfunctions
     {
         private Dictionary<string, Dictionary<DateTime, DayInfo>> bomLocationForecasts;
+        public Dictionary<string, bool> RegionFishingStatus;
+
+        private readonly StringFunctions _strings = new StringFunctions();
 
         private string? lastRegionClicked = null;
         private int currentDayIndex = 0;
@@ -57,6 +60,8 @@ namespace WeatherGUI
             assetsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
             svgPath = Path.Combine(assetsPath, "BOMRegions.svg");
             mapPath = Path.Combine(assetsPath, "RegionMap.json");
+
+            RegionFishingStatus = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         }
 
         public void Dispose()
@@ -116,26 +121,6 @@ namespace WeatherGUI
             }
         }
 
-        private void ValidateFilePaths()
-        {
-            if (!File.Exists(svgPath))
-            {
-                MessageBox.Show($"SVG file not found:\n{svgPath}",
-                    "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            if (mapPath != null && !File.Exists(mapPath))
-            {
-                // Non-fatal: we can still show the SVG without a region map
-                MessageBox.Show(
-                    $"Region map JSON not found:\n{mapPath}\n\nContinuing with an empty mapping.",
-                    "Region Map Warning",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
-            }
-        }
-
         public async Task LoadBomLocations()
         {
             try
@@ -160,10 +145,9 @@ namespace WeatherGUI
                     return;
                 }
 
-                var stringFunctions = new StringFunctions();
-
                 var t = GetThresholds();
-                stringFunctions.PrecomputeFishingConditions(t, bomLocationForecasts);
+                _strings.PrecomputeFishingConditions(t, bomLocationForecasts);
+                RefreshRegionFishingStatus();
             }
             catch (Exception ex)
             {
@@ -171,6 +155,26 @@ namespace WeatherGUI
                 MessageBox.Show("Error loading BOM locations:\n" + ex,
                     "BOM Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 throw; // optional: rethrow if you want DisplayBomRegionsAsync to also handle it
+            }
+        }
+
+        private void ValidateFilePaths()
+        {
+            if (!File.Exists(svgPath))
+            {
+                MessageBox.Show($"SVG file not found:\n{svgPath}",
+                    "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (mapPath != null && !File.Exists(mapPath))
+            {
+                // Non-fatal: we can still show the SVG without a region map
+                MessageBox.Show(
+                    $"Region map JSON not found:\n{mapPath}\n\nContinuing with an empty mapping.",
+                    "Region Map Warning",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
         }
 
@@ -203,7 +207,17 @@ namespace WeatherGUI
 
             try
             {
-                _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
+                _svgRenderer = SvgRegionLoader.Attach(hostPanel,svgPath,svgToBom,bomName =>
+                {
+                    if (RegionFishingStatus == null || RegionFishingStatus.Count == 0)
+                        return true; // default: show as "good" if we don't know
+
+                    string? key = FindBomKey(bomName);
+                    if (key == null)
+                        return true;
+
+                    return RegionFishingStatus.TryGetValue(key, out bool isGood) && isGood;
+                });
             }
             catch (Exception attachEx)
             {
@@ -228,50 +242,23 @@ namespace WeatherGUI
                 return;
             }
 
-            lastRegionClicked = dictKey; // remember the region
+            lastRegionClicked = dictKey;
 
             var forecastData = bomLocationForecasts[dictKey];
             var orderedDates = forecastData.Keys.OrderBy(d => d).ToList();
             if (orderedDates.Count == 0) return;
 
-            // Clamp index to valid range
             currentDayIndex = Math.Max(0, Math.Min(currentDayIndex, orderedDates.Count - 1));
 
             var date = orderedDates[currentDayIndex];
             var dayInfo = forecastData[date];
 
-            // local helper: pull a section out of the Weather blob
-            static string ExtractSection(string headerRegex, string source)
-            {
-                if (string.IsNullOrWhiteSpace(source)) return "";
-                var re = new Regex(
-                    $@"(?is)\b{headerRegex}\s*:\s*(.*?)(?=\b(?:winds?|seas?|swell|weather)\s*:|\Z)",
-                    RegexOptions.IgnoreCase | RegexOptions.Singleline);
-                var m = re.Match(source);
-                return m.Success ? m.Groups[1].Value.Trim() : "";
-            }
+            // ✅ All the messy parsing lives in StringFunctions now
+            var (winds, seas, swell, weatherTextOnly) = _strings.ExtractMarineSections(dayInfo);
 
-            // Use explicit fields if present; otherwise parse from the Weather blob
-            string winds = !string.IsNullOrWhiteSpace(dayInfo.Wind) ? dayInfo.Wind : ExtractSection("winds?", dayInfo.Weather);
-            string seas = !string.IsNullOrWhiteSpace(dayInfo.Tides) ? dayInfo.Tides : ExtractSection("seas?", dayInfo.Weather);
-            string swell = !string.IsNullOrWhiteSpace(dayInfo.Swell) ? dayInfo.Swell : ExtractSection("swell", dayInfo.Weather);
-            string weatherTextOnly =
-                // If the Weather blob actually contains subheaders (Winds/Seas/Swell/Weather),
-                // extract just the Weather paragraph; otherwise use the raw Weather string.
-                ExtractSection("weather", dayInfo.Weather);
-            if (string.IsNullOrWhiteSpace(weatherTextOnly))
-                weatherTextOnly = dayInfo.Weather?.Trim() ?? "";
+            string text = _strings.BuildRegionForecastText(date, winds, seas, swell, weatherTextOnly);
+            _regionForecast.Text = text;
 
-            var sb = new StringBuilder();
-            sb.AppendLine($"Date: {date:dddd, dd/MM/yyyy}");
-            if (!string.IsNullOrWhiteSpace(winds)) sb.AppendLine($"Winds: {winds}");
-            if (!string.IsNullOrWhiteSpace(seas)) sb.AppendLine($"Seas: {seas}");
-            if (!string.IsNullOrWhiteSpace(swell)) sb.AppendLine($"Swell: {swell}");
-            if (!string.IsNullOrWhiteSpace(weatherTextOnly)) sb.AppendLine($"Weather: {weatherTextOnly}");
-
-            _regionForecast.Text = sb.ToString();
-
-            // optional label just for date
             _regionName.Text = date.ToString("dddd, dd/MM/yyyy");
         }
 
@@ -281,6 +268,7 @@ namespace WeatherGUI
             if (currentDayIndex < 2) // don’t go past 2
             {
                 currentDayIndex++;
+                RefreshRegionFishingStatus();
                 ShowRegionDetails(lastRegionClicked);
                 _svgRenderer?.RequestRepaint();
             }
@@ -292,6 +280,7 @@ namespace WeatherGUI
             if (currentDayIndex > 0)
             {
                 currentDayIndex--;
+                RefreshRegionFishingStatus();
                 ShowRegionDetails(lastRegionClicked);
                 _svgRenderer?.RequestRepaint();
             }
@@ -323,28 +312,11 @@ namespace WeatherGUI
             }
         }
 
-        public bool IsRegionGoodForFishing(string regionName)
-        {
-            if (bomLocationForecasts == null) return true;
-
-            string? key = FindBomKey(regionName);
-            if (key == null) return true;
-
-            var forecastData = bomLocationForecasts[key];
-            var orderedDates = forecastData.Keys.OrderBy(d => d).ToList();
-            if (orderedDates.Count == 0) return true;
-
-            int idx = Math.Max(0, Math.Min(currentDayIndex, orderedDates.Count - 1));
-            var date = orderedDates[idx];
-            return forecastData[date].IsGoodForFishing;
-        }
-
         public void RecomputeFishingConditionsAndRepaint()
         {
-            
             var t = GetThresholds();
-            var stringFunctions = new StringFunctions();
-            stringFunctions.PrecomputeFishingConditions(t, bomLocationForecasts);
+            _strings.PrecomputeFishingConditions(t, bomLocationForecasts);
+            RefreshRegionFishingStatus();
             _svgRenderer?.RequestRepaint();
         }
 
@@ -352,41 +324,48 @@ namespace WeatherGUI
         {
             if (bomLocationForecasts == null || bomLocationForecasts.Count == 0) return null;
 
-            string normClicked = NormalizeKey(clickedName);
+            string normClicked = _strings.NormalizeString(clickedName);
 
             // 1) exact (fast)
             if (bomLocationForecasts.ContainsKey(clickedName)) return clickedName;
 
             // 2) normalized equality (case-insensitive)
             var exactNorm = bomLocationForecasts.Keys
-                .FirstOrDefault(k => string.Equals(NormalizeKey(k), normClicked, StringComparison.OrdinalIgnoreCase));
+                .FirstOrDefault(k => string.Equals(_strings.NormalizeString(k), normClicked, StringComparison.OrdinalIgnoreCase));
             if (exactNorm != null) return exactNorm;
 
             // 3) prefix match on the text before the colon (safety)
             string clickedPrefix = normClicked.Split(':')[0];
             var prefix = bomLocationForecasts.Keys.FirstOrDefault(
-                k => string.Equals(NormalizeKey(k).Split(':')[0], clickedPrefix, StringComparison.OrdinalIgnoreCase));
+                k => string.Equals(_strings.NormalizeString(k).Split(':')[0], clickedPrefix, StringComparison.OrdinalIgnoreCase));
 
             return prefix;
         }
 
-        private static string NormalizeKey(string s)
+        private void RefreshRegionFishingStatus()
         {
-            if (s == null) return "";
+            RegionFishingStatus.Clear();
 
-            // normalize unicode → ASCII-ish
-            s = s.Trim();
-            s = s.Replace('\u2013', '-')  // en dash
-                 .Replace('\u2014', '-')  // em dash
-                 .Replace('\u00A0', ' '); // non-breaking space
+            if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
+                return;
 
-            // collapse whitespace
-            s = Regex.Replace(s, @"\s+", " ");
+            foreach (var kvp in bomLocationForecasts)
+            {
+                string regionKey = kvp.Key;
+                var forecastData = kvp.Value;
 
-            // normalize " : " spacing
-            s = Regex.Replace(s, @"\s*:\s*", ": ");
+                var orderedDates = forecastData.Keys.OrderBy(d => d).ToList();
+                if (orderedDates.Count == 0)
+                    continue;
 
-            return s;
+                int idx = Math.Max(0, Math.Min(currentDayIndex, orderedDates.Count - 1));
+                var date = orderedDates[idx];
+
+                bool isGood = forecastData[date].IsGoodForFishing;
+                RegionFishingStatus[regionKey] = isGood;
+            }
         }
+
+
     }
 }

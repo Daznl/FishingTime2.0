@@ -10,16 +10,25 @@ namespace WeatherGUI
 {
     public static class SvgRegionLoader
     {
-        public static Renderer Attach(Panel targetPanel, string svgFilePath,
+        //public static Renderer Attach(Panel targetPanel, string svgFilePath,
+        //                      IDictionary<string, string>? svgToBom,
+        //                      BOMfunctions bomFunctions)
+        //{
+        //    return new Renderer(targetPanel, svgFilePath, svgToBom, bomFunctions);
+        //}
+
+        public static Renderer Attach(Panel targetPanel,
+                              string svgFilePath,
                               IDictionary<string, string>? svgToBom,
-                              BOMfunctions bomFunctions)
+                              Func<string, bool>? isRegionGoodForFishing)
         {
-            return new Renderer(targetPanel, svgFilePath, svgToBom, bomFunctions);
+            return new Renderer(targetPanel, svgFilePath, svgToBom, isRegionGoodForFishing);
         }
 
         public sealed class Renderer : IDisposable
         {
-            private readonly BOMfunctions _bomFunctions;
+            //private readonly BOMfunctions _bomFunctions;
+            private readonly Func<string, bool>? _isRegionGoodForFishing;
 
             private readonly Panel _panel;
             private readonly string _filePath;
@@ -37,14 +46,15 @@ namespace WeatherGUI
 
             public void RequestRepaint() => _panel.Invalidate();
 
-            public Renderer(Panel panel, string filePath,
-                    IDictionary<string, string>? svgToBom,
-                    BOMfunctions bomFunctions)
+            public Renderer(Panel panel,
+                string filePath,
+                IDictionary<string, string>? svgToBom,
+                Func<string, bool>? isRegionGoodForFishing)
             {
                 _panel = panel ?? throw new ArgumentNullException(nameof(panel));
                 _filePath = filePath ?? throw new ArgumentNullException(nameof(filePath));
                 _svgToBom = svgToBom ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                _bomFunctions = bomFunctions ?? throw new ArgumentNullException(nameof(bomFunctions));
+                _isRegionGoodForFishing = isRegionGoodForFishing;
 
                 // Defaults so Form1 doesn't need to.
                 _panel.BackColor = Color.White;
@@ -145,7 +155,7 @@ namespace WeatherGUI
 
                         // Use the same resolver as clicks
                         string bomName = ResolveBomName(r);
-                        bool isGood = _bomFunctions.IsRegionGoodForFishing(bomName);
+                        bool isGood = _isRegionGoodForFishing?.Invoke(bomName) ?? true;
 
                         baseColor = isGood
                             ? Color.FromArgb(40, 0, 120, 215)
