@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Svg;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -111,41 +112,8 @@ namespace WeatherGUI
                 }
 
                 // 3) (Re)attach SVG
-                _svgRenderer?.Dispose();
-
-                Dictionary<string, string> svgToBom;
-                try
-                {
-                    if (mapPath != null && File.Exists(mapPath))
-                    {
-                        var json = File.ReadAllText(mapPath);
-                        svgToBom = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
-                                       json,
-                                       new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                                   ) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                    }
-                    else
-                    {
-                        svgToBom = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                    }
-                }
-                catch (Exception jsonEx)
-                {
-                    MessageBox.Show("Error reading RegionMap.json:\n" + jsonEx.Message,
-                        "JSON Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                try
-                {
-                    _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
-                }
-                catch (Exception attachEx)
-                {
-                    MessageBox.Show("Error attaching SVG renderer:\n" + attachEx,
-                        "SVG Attach Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
+                AttachSVG(mapPath, svgPath, hostPanel);
+                
 
                 // 4) Region click -> details
                 _svgRenderer.RegionClicked += (bomName, region) =>
@@ -208,6 +176,45 @@ namespace WeatherGUI
                 MessageBox.Show("Error loading BOM locations:\n" + ex,
                     "BOM Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 throw; // optional: rethrow if you want DisplayBomRegionsAsync to also handle it
+            }
+        }
+
+        public void AttachSVG(string mapPath, string svgPath, Panel hostPanel)
+        {
+            _svgRenderer?.Dispose();
+
+            Dictionary<string, string> svgToBom;
+            try
+            {
+                if (mapPath != null && File.Exists(mapPath))
+                {
+                    var json = File.ReadAllText(mapPath);
+                    svgToBom = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
+                                   json,
+                                   new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                               ) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                }
+                else
+                {
+                    svgToBom = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                }
+            }
+            catch (Exception jsonEx)
+            {
+                MessageBox.Show("Error reading RegionMap.json:\n" + jsonEx.Message,
+                    "JSON Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            try
+            {
+                _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
+            }
+            catch (Exception attachEx)
+            {
+                MessageBox.Show("Error attaching SVG renderer:\n" + attachEx,
+                    "SVG Attach Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
         }
 
