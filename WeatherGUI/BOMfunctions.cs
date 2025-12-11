@@ -71,69 +71,6 @@ namespace WeatherGUI
             };
         }
 
-        //public async Task DisplayBomRegionsAsync(Panel hostPanel, string svgPath, string? mapPath = null)
-        //{
-        //    try
-        //    {
-        //        // Ensure BOM locations are loaded
-        //        if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
-        //        {
-        //            await LoadBomLocations();
-
-        //            // Save BOM region names to file
-        //            if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
-        //            {
-        //                string path = Path.Combine(
-        //                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-        //                    "BOM_Regions.txt");
-
-        //                var lines = bomLocationForecasts.Keys.OrderBy(k => k);
-        //                File.WriteAllLines(path, lines);
-        //            }
-        //        }
-
-        //        // (Re)attach SVG
-        //        _svgRenderer?.Dispose();
-
-        //        var svgToBom =
-        //            (mapPath != null && File.Exists(mapPath))
-        //                ? System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(
-        //                      File.ReadAllText(mapPath),
-        //                      new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-        //                  ) ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        //                : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        //        _svgRenderer = SvgRegionLoader.Attach(hostPanel, svgPath, svgToBom, this);
-
-        //        // Region click -> details
-        //        _svgRenderer.RegionClicked += (bomName, region) =>
-        //        {
-        //            ShowRegionDetails(bomName);
-        //        };
-
-        //        // Dump SVG regions to Desktop (optional)
-        //        if (_svgRenderer.Regions?.Count > 0)
-        //        {
-        //            string path = Path.Combine(
-        //                Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-        //                "SVG_Regions.txt");
-
-        //            var lines = _svgRenderer.Regions
-        //                .Select(r => $"ID: {r.Id} | Name: {r.Name}")
-        //                .OrderBy(s => s);
-
-        //            File.WriteAllLines(path, lines);
-        //        }
-
-        //        hostPanel.Invalidate();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        MessageBox.Show("Failed to display SVG:\n" + ex, "SVG Error",
-        //            MessageBoxButtons.OK, MessageBoxIcon.Error);
-        //    }
-        //}
-
         public async Task DisplayBomRegionsAsync(Panel hostPanel, string svgPath, string? mapPath = null)
         {
             try
