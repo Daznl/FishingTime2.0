@@ -26,6 +26,8 @@ namespace WeatherGUI
         private readonly TextBox _maxSeas;
         private readonly TextBox _maxSwell;
 
+        private bool textDebugDumpEnabled = false;
+
         private sealed class Thresholds
         {
             public bool WindEnabled { get; init; }
@@ -74,66 +76,32 @@ namespace WeatherGUI
 
         public async Task DisplayBomRegionsAsync(Panel hostPanel, string svgPath, string? mapPath = null)
         {
+
             try
             {
                 // 1) Ensure BOM locations are loaded
                 if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
                 {
                     await LoadBomLocations();
-
-                    // Optional: dump region names to Desktop
-                    if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
-                    {
-                        string path = Path.Combine(
-                            Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                            "BOM_Regions.txt");
-
-                        var lines = bomLocationForecasts.Keys.OrderBy(k => k);
-                        File.WriteAllLines(path, lines);
-                    }
+                    
                 }
 
                 // 2) Validate file paths BEFORE attaching
-                if (!File.Exists(svgPath))
-                {
-                    MessageBox.Show($"SVG file not found:\n{svgPath}",
-                        "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                if (mapPath != null && !File.Exists(mapPath))
-                {
-                    // Non-fatal: we can still show the SVG without a region map
-                    MessageBox.Show(
-                        $"Region map JSON not found:\n{mapPath}\n\nContinuing with an empty mapping.",
-                        "Region Map Warning",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
-                }
+                ValidateFilePaths(svgPath, mapPath);
+                
 
                 // 3) (Re)attach SVG
                 AttachSVG(mapPath, svgPath, hostPanel);
                 
 
                 // 4) Region click -> details
-                _svgRenderer.RegionClicked += (bomName, region) =>
+                _svgRenderer.RegionClicked += (bomName, region) =>{ShowRegionDetails(bomName);};
+
+                if (textDebugDumpEnabled)
                 {
-                    ShowRegionDetails(bomName);
-                };
-
-                // 5) Optional: dump SVG regions to Desktop
-                if (_svgRenderer.Regions?.Count > 0)
-                {
-                    string path = Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                        "SVG_Regions.txt");
-
-                    var lines = _svgRenderer.Regions
-                        .Select(r => $"ID: {r.Id} | Name: {r.Name}")
-                        .OrderBy(s => s);
-
-                    File.WriteAllLines(path, lines);
+                    TextDebugDump();
                 }
+                
 
                 hostPanel.Invalidate();
             }
@@ -141,6 +109,52 @@ namespace WeatherGUI
             {
                 MessageBox.Show("Failed to display SVG:\n" + ex,
                     "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ValidateFilePaths(string svgPath, string mapPath)
+        {
+            if (!File.Exists(svgPath))
+            {
+                MessageBox.Show($"SVG file not found:\n{svgPath}",
+                    "SVG Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (mapPath != null && !File.Exists(mapPath))
+            {
+                // Non-fatal: we can still show the SVG without a region map
+                MessageBox.Show(
+                    $"Region map JSON not found:\n{mapPath}\n\nContinuing with an empty mapping.",
+                    "Region Map Warning",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+        }
+
+        private void TextDebugDump() 
+        {
+            if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
+            {
+                string path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                    "BOM_Regions.txt");
+
+                var lines = bomLocationForecasts.Keys.OrderBy(k => k);
+                File.WriteAllLines(path, lines);
+            }
+
+            if (_svgRenderer.Regions?.Count > 0)
+            {
+                string path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                    "SVG_Regions.txt");
+
+                var lines = _svgRenderer.Regions
+                    .Select(r => $"ID: {r.Id} | Name: {r.Name}")
+                    .OrderBy(s => s);
+
+                File.WriteAllLines(path, lines);
             }
         }
 
@@ -274,10 +288,6 @@ namespace WeatherGUI
             double max = nums.Max();
             return (min, max);
         }
-
-        
-
-        
 
         public void ShowRegionDetails(string selectedLocation)
         {
