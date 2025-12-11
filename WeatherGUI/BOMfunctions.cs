@@ -26,9 +26,13 @@ namespace WeatherGUI
         private readonly TextBox _maxSeas;
         private readonly TextBox _maxSwell;
 
+        private readonly string assetsPath;
+        private readonly string svgPath;
+        private readonly string mapPath;
+
         private bool textDebugDumpEnabled = false;
 
-        private sealed class Thresholds
+        public sealed class Thresholds
         {
             public bool WindEnabled { get; init; }
             public bool SeasEnabled { get; init; }
@@ -49,6 +53,10 @@ namespace WeatherGUI
             _maxWind = maxWind;
             _maxSeas = maxSeas;
             _maxSwell = maxSwell;
+
+            assetsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
+            svgPath = Path.Combine(assetsPath, "BOMRegions.svg");
+            mapPath = Path.Combine(assetsPath, "RegionMap.json");
         }
 
         public void Dispose()
@@ -74,25 +82,21 @@ namespace WeatherGUI
             };
         }
 
-        public async Task DisplayBomRegionsAsync(Panel hostPanel, string svgPath, string? mapPath = null)
+        public async Task DisplayBomRegionsAsync(Panel hostPanel)
         {
-
             try
             {
                 // 1) Ensure BOM locations are loaded
                 if (bomLocationForecasts == null || bomLocationForecasts.Count == 0)
                 {
                     await LoadBomLocations();
-                    
                 }
 
                 // 2) Validate file paths BEFORE attaching
-                ValidateFilePaths(svgPath, mapPath);
-                
+                ValidateFilePaths();
 
                 // 3) (Re)attach SVG
-                AttachSVG(mapPath, svgPath, hostPanel);
-                
+                AttachSVG(hostPanel);
 
                 // 4) Region click -> details
                 _svgRenderer.RegionClicked += (bomName, region) =>{ShowRegionDetails(bomName);};
@@ -101,8 +105,8 @@ namespace WeatherGUI
                 {
                     TextDebugDump();
                 }
-                
 
+                // 5) Initial repaint
                 hostPanel.Invalidate();
             }
             catch (Exception ex)
@@ -112,7 +116,7 @@ namespace WeatherGUI
             }
         }
 
-        private void ValidateFilePaths(string svgPath, string mapPath)
+        private void ValidateFilePaths()
         {
             if (!File.Exists(svgPath))
             {
@@ -129,32 +133,6 @@ namespace WeatherGUI
                     "Region Map Warning",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
-            }
-        }
-
-        private void TextDebugDump() 
-        {
-            if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
-            {
-                string path = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                    "BOM_Regions.txt");
-
-                var lines = bomLocationForecasts.Keys.OrderBy(k => k);
-                File.WriteAllLines(path, lines);
-            }
-
-            if (_svgRenderer.Regions?.Count > 0)
-            {
-                string path = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                    "SVG_Regions.txt");
-
-                var lines = _svgRenderer.Regions
-                    .Select(r => $"ID: {r.Id} | Name: {r.Name}")
-                    .OrderBy(s => s);
-
-                File.WriteAllLines(path, lines);
             }
         }
 
@@ -182,7 +160,10 @@ namespace WeatherGUI
                     return;
                 }
 
-                PrecomputeFishingConditions();
+                var stringFunctions = new StringFunctions();
+
+                var t = GetThresholds();
+                stringFunctions.PrecomputeFishingConditions(t, bomLocationForecasts);
             }
             catch (Exception ex)
             {
@@ -193,7 +174,7 @@ namespace WeatherGUI
             }
         }
 
-        public void AttachSVG(string mapPath, string svgPath, Panel hostPanel)
+        public void AttachSVG(Panel hostPanel)
         {
             _svgRenderer?.Dispose();
 
@@ -230,63 +211,6 @@ namespace WeatherGUI
                     "SVG Attach Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-        }
-
-        //Reads the Text and extracts the maximum values for Wind, Seas and Swell
-        public (double? maxWind, double? maxSeas, double? maxSwell) ExtractExtrema(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text)) return (null, null, null);
-
-            // Normalize punctuation
-            string norm = text
-                .Replace('\u2013', '-')   // remove medium dash
-                .Replace('\u2014', '-')   // remove long dash
-                .Replace('\u00A0', ' ')   // remove line break space
-                .Trim();                  // remove start or end spaces
-
-            var (_, windMax) = ExtractExtremaFromSection(norm, "winds?");
-            var (_, seasMax) = ExtractExtremaFromSection(norm, "seas?");
-            var (_, swellMax) = ExtractExtremaFromSection(norm, "swell");
-
-            return (windMax, seasMax, swellMax);
-        }
-
-        //Finds Min and Max values from a specific section in the text
-        //Tested with bulk logs from BOM forecasts (Works very well)
-        private static (double? min, double? max) ExtractExtremaFromSection(string text, string sectionKeywordRegex)
-        {
-            // Match the header anywhere; capture lazily until next header or end
-            var sectionPattern = new Regex(
-                $@"(?is)\b{sectionKeywordRegex}\s*:\s*(.*?)(?=\b(?:winds?|seas?|swell|weather)\s*:|\Z)",
-                RegexOptions.Singleline | RegexOptions.IgnoreCase);
-
-            var m = sectionPattern.Match(text);
-            if (!m.Success) return (null, null);
-
-            string content = m.Groups[1].Value;
-
-            // IMPORTANT: do NOT rewrite "up to X" to "0 to X" (no artificial zeros)
-            // Keep a light normalization for "about/around ~1.2" → "1.2"
-            content = Regex.Replace(content, @"\b(around|about|approx(?:\.|imately)?)\s+(\d+(?:\.\d+)?)",
-                                    "$2", RegexOptions.IgnoreCase);
-
-            // Replace unicode dashes that may slip through
-            content = content.Replace('\u2013', '-').Replace('\u2014', '-');
-
-            // Collect all numbers present in the section (integers or decimals)
-            var nums = new List<double>();
-            foreach (Match nm in Regex.Matches(content, @"\d+(?:\.\d+)?"))
-            {
-                if (double.TryParse(nm.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out double val))
-                    nums.Add(val);
-            }
-
-            if (nums.Count == 0) return (null, null);
-
-            // The min/max of the numbers in the text
-            double min = nums.Min();
-            double max = nums.Max();
-            return (min, max);
         }
 
         public void ShowRegionDetails(string selectedLocation)
@@ -373,55 +297,29 @@ namespace WeatherGUI
             }
         }
 
-        private void PrecomputeFishingConditions()
+        private void TextDebugDump()
         {
-            if (bomLocationForecasts == null) return;
-
-            // (Optional) reset debug log each run
-            string logPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "FishingDebug.txt");
-            try { File.WriteAllText(logPath, "=== Fishing Conditions Debug ===\r\n"); } catch { }
-
-            var t = GetThresholds();
-
-            foreach (var regionKvp in bomLocationForecasts)
+            if (bomLocationForecasts != null && bomLocationForecasts.Count > 0)
             {
-                string regionName = regionKvp.Key;
-                var region = regionKvp.Value;
+                string path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                    "BOM_Regions.txt");
 
-                foreach (var kvp in region)
-                {
-                    DateTime dayDate = kvp.Key;
-                    DayInfo day = kvp.Value;
+                var lines = bomLocationForecasts.Keys.OrderBy(k => k);
+                File.WriteAllLines(path, lines);
+            }
 
-                    // Use the full Weather block if present
-                    string sourceText = !string.IsNullOrWhiteSpace(day.Weather)
-                        ? day.Weather
-                        : $"Winds: {day.Wind}\nSeas: {day.Tides}\nSwell: {day.Swell}";
+            if (_svgRenderer.Regions?.Count > 0)
+            {
+                string path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+                    "SVG_Regions.txt");
 
-                    var (maxWind, maxSeas, maxSwell) = ExtractExtrema(sourceText);
+                var lines = _svgRenderer.Regions
+                    .Select(r => $"ID: {r.Id} | Name: {r.Name}")
+                    .OrderBy(s => s);
 
-                    // Compare by MAX (worst-case) to user thresholds
-                    bool windOK = !t.WindEnabled || (maxWind.HasValue && maxWind.Value <= t.MaxWind);
-                    bool seasOK = !t.SeasEnabled || (maxSeas.HasValue && maxSeas.Value <= t.MaxSeas);
-                    bool swellOK = !t.SwellEnabled || (maxSwell.HasValue && maxSwell.Value <= t.MaxSwell);
-
-                    day.IsGoodForFishing = windOK && seasOK && swellOK;
-
-                    // Debug log (kept concise but useful)
-                    var sbDbg = new StringBuilder();
-                    sbDbg.AppendLine($"Region: {regionName}");
-                    sbDbg.AppendLine($"  Date: {dayDate:yyyy-MM-dd}");
-                    sbDbg.AppendLine($"  WIND: max={maxWind?.ToString() ?? "null"} thr={t.MaxWind}  enabled={t.WindEnabled}  -> ok={windOK}");
-                    sbDbg.AppendLine($"  SEAS: max={maxSeas?.ToString() ?? "null"} thr={t.MaxSeas}  enabled={t.SeasEnabled}  -> ok={seasOK}");
-                    sbDbg.AppendLine($"  SWEL: max={maxSwell?.ToString() ?? "null"} thr={t.MaxSwell} enabled={t.SwellEnabled} -> ok={swellOK}");
-                    sbDbg.AppendLine($"  RESULT: {day.IsGoodForFishing}");
-                    var snippet = sourceText.Replace("\r", " ").Replace("\n", " ");
-                    if (snippet.Length > 160) snippet = snippet.Substring(0, 160) + "…";
-                    sbDbg.AppendLine($"  TEXT: {snippet}");
-                    sbDbg.AppendLine();
-
-                    try { File.AppendAllText(logPath, sbDbg.ToString()); } catch { }
-                }
+                File.WriteAllLines(path, lines);
             }
         }
 
@@ -443,7 +341,10 @@ namespace WeatherGUI
 
         public void RecomputeFishingConditionsAndRepaint()
         {
-            PrecomputeFishingConditions();
+            
+            var t = GetThresholds();
+            var stringFunctions = new StringFunctions();
+            stringFunctions.PrecomputeFishingConditions(t, bomLocationForecasts);
             _svgRenderer?.RequestRepaint();
         }
 

@@ -30,16 +30,9 @@ namespace WeatherGUI
                                              textBoxMaxSeas,
                                              textBoxMaxSwell);
 
-            // Build asset paths
-            var assetsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Assets");
-            var svgPath = Path.Combine(assetsPath, "BOMRegions.svg");
-            var mapPath = Path.Combine(assetsPath, "RegionMap.json");
-
 
             //Fire and Forget async call to display the SVG map with BOM regions
-            _ = _bomFunctions.DisplayBomRegionsAsync(panelSvg,
-                                                     svgPath,
-                                                     mapPath);
+            _ = _bomFunctions.DisplayBomRegionsAsync(panelSvg);
 
         }
 
