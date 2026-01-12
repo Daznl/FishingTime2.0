@@ -3,7 +3,7 @@ using System.Drawing;         // <— if you use Point/Size/Font/etc.
 
 namespace WeatherGUI
 {
-    partial class Form1
+    partial class FishingTime
     {
         /// <summary>
         ///  Required designer variable.
@@ -57,7 +57,7 @@ namespace WeatherGUI
             // 
             // textBoxMaxWind
             // 
-            textBoxMaxWind.Location = new Point(21, 479);
+            textBoxMaxWind.Location = new Point(706, 92);
             textBoxMaxWind.Name = "textBoxMaxWind";
             textBoxMaxWind.Size = new Size(100, 23);
             textBoxMaxWind.TabIndex = 8;
@@ -65,7 +65,7 @@ namespace WeatherGUI
             // 
             // textBoxMaxSeas
             // 
-            textBoxMaxSeas.Location = new Point(21, 526);
+            textBoxMaxSeas.Location = new Point(706, 139);
             textBoxMaxSeas.Name = "textBoxMaxSeas";
             textBoxMaxSeas.Size = new Size(100, 23);
             textBoxMaxSeas.TabIndex = 9;
@@ -73,7 +73,7 @@ namespace WeatherGUI
             // 
             // textBoxMaxSwell
             // 
-            textBoxMaxSwell.Location = new Point(21, 576);
+            textBoxMaxSwell.Location = new Point(706, 189);
             textBoxMaxSwell.Name = "textBoxMaxSwell";
             textBoxMaxSwell.Size = new Size(100, 23);
             textBoxMaxSwell.TabIndex = 10;
@@ -82,7 +82,7 @@ namespace WeatherGUI
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(21, 461);
+            label1.Location = new Point(706, 74);
             label1.Name = "label1";
             label1.Size = new Size(110, 15);
             label1.TabIndex = 11;
@@ -91,7 +91,7 @@ namespace WeatherGUI
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(21, 508);
+            label2.Location = new Point(706, 121);
             label2.Name = "label2";
             label2.Size = new Size(77, 15);
             label2.TabIndex = 12;
@@ -100,7 +100,7 @@ namespace WeatherGUI
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(21, 558);
+            label3.Location = new Point(706, 171);
             label3.Name = "label3";
             label3.Size = new Size(86, 15);
             label3.TabIndex = 13;
@@ -109,7 +109,7 @@ namespace WeatherGUI
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(22, 437);
+            label4.Location = new Point(707, 50);
             label4.Name = "label4";
             label4.Size = new Size(143, 15);
             label4.TabIndex = 14;
@@ -131,7 +131,7 @@ namespace WeatherGUI
             // 
             // btnSaveThresholds
             // 
-            btnSaveThresholds.Location = new Point(22, 617);
+            btnSaveThresholds.Location = new Point(707, 230);
             btnSaveThresholds.Name = "btnSaveThresholds";
             btnSaveThresholds.Size = new Size(75, 23);
             btnSaveThresholds.TabIndex = 21;
@@ -163,7 +163,7 @@ namespace WeatherGUI
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(726, 662);
+            ClientSize = new Size(862, 425);
             Controls.Add(btnNextDay);
             Controls.Add(btnPrevDay);
             Controls.Add(btnSaveThresholds);
@@ -177,8 +177,8 @@ namespace WeatherGUI
             Controls.Add(textBoxMaxSeas);
             Controls.Add(textBoxMaxWind);
             Controls.Add(textBoxRegionForecast);
-            Name = "Form1";
-            Text = "Form1";
+            Name = "FishingTime";
+            Text = "FishingTime";
             ResumeLayout(false);
             PerformLayout();
         }

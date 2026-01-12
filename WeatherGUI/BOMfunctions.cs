@@ -320,6 +320,10 @@ namespace WeatherGUI
             _svgRenderer?.RequestRepaint();
         }
 
+
+        //Not a API key Btw
+        //Since SVG labels may differ slightly from BOM forecast keys (capitalisation, spacing, etc.),
+        //the function tries three levels of matching.
         private string? FindBomKey(string clickedName)
         {
             if (bomLocationForecasts == null || bomLocationForecasts.Count == 0) return null;

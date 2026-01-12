@@ -11,12 +11,12 @@ using System.Windows.Forms;
 
 namespace WeatherGUI
 {
-    public partial class Form1 : Form
+    public partial class FishingTime : Form
     {
         private readonly BOMfunctions _bomFunctions;
 
 
-        public Form1()
+        public FishingTime()
         {
             InitializeComponent();
 

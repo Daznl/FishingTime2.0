@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 
 namespace WeatherGUI
 {
+    //This script was used by the previous Fishing App, It will be useful for WillyWeather data processing.
     public class Calculations
     {
         // Identifies wind data points that are local minima and have a wind speed lower than the average wind speed of the dataset.

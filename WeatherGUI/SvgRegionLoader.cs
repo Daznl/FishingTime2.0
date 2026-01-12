@@ -187,9 +187,6 @@ namespace WeatherGUI
                     g.DrawString($"Hover: {bomName}", _panel.Font, Brushes.Black, 6, y);
                 }
             }
-
-
-
             private void LoadSvgRegions()
             {
                 _regions = LoadRegionsFromSvg(_filePath) ?? new List<RegionModel>();
