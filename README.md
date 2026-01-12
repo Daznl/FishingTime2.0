@@ -3,7 +3,9 @@ Fishing weather application that helps the user quickly determine the best times
 
 https://github.com/user-attachments/assets/d0c4c8b0-4098-4c45-8f89-390c24f9b565
 
-Data is pulled from bureau of meteorology. 
+Data is pulled from bureau of meteorology (BOM). 
+
+The user is able to specify the maximum values for wind, Seas and Swells (all values I have learnt dictate what is a good fishing time). The application then filters the locational data provided by the BOM and highlight the location in blue that are within the user perameters. The user can click on the locations to recieve a more detailed description of the weather in those locations. Pressing the next and previous tabs will cycle through the days that have avaliable data. 
 
 Other applications include 
 WillyWeatherWebScapper (Python):
